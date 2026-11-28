@@ -15,9 +15,9 @@ public class Plugin : BaseUnityPlugin
 {
   internal static new ManualLogSource Logger;
 
-  ConfigEntry<float> config_party;
-  ConfigEntry<float> config_item;
-  ConfigEntry<float> config_enemy; 
+  public static ConfigEntry<float> config_party;
+  public static ConfigEntry<float> config_item;
+  public static ConfigEntry<float> config_enemy; 
   private void Awake()
   {
     config_party = Config.Bind("General",
@@ -31,7 +31,7 @@ public class Plugin : BaseUnityPlugin
                               "Stat multiplier for an item's Power, Defense, Speed and Vitality");
 
     config_enemy = Config.Bind("General",
-                               "Item_Stat_Multiplier",
+                               "Enemy_Stat_Multiplier",
                                1.25f,
                                "Stat multiplier for an enemy's Power, Defense, Speed and Vitality");
 
@@ -58,7 +58,7 @@ class Global_Stat_Multiplier
   {
     if (applyCharacterFactor)
     {
-      __result.globalStatFactor = 1f;
+      __result.globalStatFactor = Plugin.config_party.Value;
     }
     __result.CalibrateStats();
   }
@@ -76,7 +76,7 @@ class Global_Stat_Multiplier
   [HarmonyPrefix] // This patch must be prefix because the Item stat multiplier is hardcoded
   static bool Modify_Item(float factor, Item __instance, ref float __result)
   {
-    __result = Mathf.Ceil(Formula.StatValue(__instance.level) * factor * 1f * Item.RarityFactor(__instance.rarity) * __instance.GetWeightFactorForItemSlot());
+    __result = Mathf.Ceil(Formula.StatValue(__instance.level) * factor * Plugin.config_item.Value * Item.RarityFactor(__instance.rarity) * __instance.GetWeightFactorForItemSlot());
     return false;
   }
 
@@ -95,7 +95,7 @@ class Global_Stat_Multiplier
   {
     if (__instance == CombatController.Singleton.enemyTeam)
     {
-      __result.globalStatFactor = 1f;
+      __result.globalStatFactor = Plugin.config_enemy.Value;
       __result.Initialize(false);
     }
   }
