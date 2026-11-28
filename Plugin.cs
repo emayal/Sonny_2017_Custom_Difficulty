@@ -3,6 +3,7 @@
 */
 
 using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
@@ -13,10 +14,27 @@ namespace Sonny_2017_Custom_Difficulty;
 public class Plugin : BaseUnityPlugin
 {
   internal static new ManualLogSource Logger;
-     
+
+  ConfigEntry<float> config_party;
+  ConfigEntry<float> config_item;
+  ConfigEntry<float> config_enemy; 
   private void Awake()
   {
-    // Plugin startup logic
+    config_party = Config.Bind("General",
+                               "Party_Stat_Multiplier",
+                               0.5f,
+                               "Stat multiplier for a party member's Power, Defense, Speed and Vitality");
+    
+    config_item = Config.Bind("General",
+                              "Item_Stat_Multiplier",
+                              0.5f,
+                              "Stat multiplier for an item's Power, Defense, Speed and Vitality");
+
+    config_enemy = Config.Bind("General",
+                               "Item_Stat_Multiplier",
+                               1.25f,
+                               "Stat multiplier for an enemy's Power, Defense, Speed and Vitality");
+
     Harmony.CreateAndPatchAll(typeof(Global_Stat_Multiplier));
     Logger = base.Logger;
     Logger.LogInfo($"Plugin {MyPluginInfo.PLUGIN_GUID} is loaded!");
